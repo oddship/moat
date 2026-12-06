@@ -2,11 +2,13 @@ name: Release
 
 on:
   push:
+    branches:
+      - 'release/v*'
     tags:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -34,7 +36,8 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          tag="${GITHUB_REF_NAME#release/}"
+          VERSION="${tag#v}"
           go build -ldflags "-X main.version=${VERSION}" -o moat-${{ matrix.goos }}-${{ matrix.goarch }} .
 
       - uses: actions/upload-artifact@v4
@@ -45,11 +48,33 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
+      - name: Resolve or create the version tag
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME#release/}"
+          if [[ "$GITHUB_REF_TYPE" == branch ]]; then
+            if tagged=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha'); then
+              if [[ "$tagged" != "$GITHUB_SHA" ]]; then
+                echo "Tag $tag already points to a different object. Use the existing tagged release." >&2
+                exit 1
+              fi
+            else
+              gh api "repos/$GITHUB_REPOSITORY/git/refs" --method POST -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+            fi
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
 
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
           files: moat-*
