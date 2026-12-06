@@ -62,6 +62,7 @@ footer = '&copy; <a href="https://example.com">You</a>'
 | `feed.enabled` | Generate `feed.xml` (defaults to `false`) |
 | `feed.link` | Absolute site URL used for RSS item links (recommended) |
 | `feed.title` | Optional RSS title override |
+| `open_graph.site_url` | Published site root for social previews |
 | `[[topnav]]` | Primary links in the top navigation bar |
 | `[[topnav_more]]` | Secondary links grouped under the built-in `More` dropdown |
 
@@ -118,6 +119,31 @@ Notes:
 - `feed.link` should be your full site URL including base path (e.g. `https://example.com/moat`)
 - If `[extra].tagline` is set, it becomes the feed description
 - The built-in layout typically exposes the feed from the `More` dropdown when feed is enabled
+
+## Social previews
+
+Set `open_graph.site_url` to the full published site root, including a subdirectory such as `/my-project`. Moat uses it to generate absolute page and image URLs. Set a default image to enable previews across the site.
+
+```toml
+[open_graph]
+site_url = "https://example.com/my-project"
+image = "_static/share.jpg"
+image_alt = "Project dashboard showing the main controls"
+```
+
+The built-in layouts use each page’s title and description for Open Graph tags. You can choose another image in a page’s frontmatter.
+
+```yaml
+---
+title: Getting started
+description: Install the app and run your first project.
+open_graph:
+  image: "_static/quickstart.jpg"
+  image_alt: "The app’s first-run screen"
+---
+```
+
+Relative image paths start at the published site root. Absolute HTTP or HTTPS image URLs are also accepted. If you leave out the default image, Moat generates previews only for pages with an image override. Custom layouts can use `.OpenGraph.URL`, `.OpenGraph.Image` and `.OpenGraph.ImageAlt` when `.OpenGraph` is set.
 
 ## Sidebar links
 

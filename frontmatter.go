@@ -69,6 +69,7 @@ type Frontmatter struct {
 	Layout      string         `yaml:"layout"`
 	Date        string         `yaml:"date"`
 	Draft       bool           `yaml:"draft"`
+	OpenGraph   OpenGraphImage `yaml:"open_graph"`
 	Extra       map[string]any `yaml:"-"` // All other fields
 }
 

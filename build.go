@@ -41,6 +41,7 @@ type TemplateData struct {
 	UIScript       string
 	Title          string
 	Description    string
+	OpenGraph      *OpenGraphMetadata
 	Date           string // Page date from frontmatter (raw string, e.g. "2026-03-18 14:30")
 	Content        template.HTML
 	Nav            template.HTML
@@ -72,7 +73,10 @@ func Build(src, dst string, cfg Config) error {
 	if err := cfg.validateVersions(); err != nil {
 		return err
 	}
-	var err error
+	openGraphBase, err := cfg.OpenGraph.baseURL()
+	if err != nil {
+		return err
+	}
 	src, err = filepath.Abs(src)
 	if err != nil {
 		return fmt.Errorf("resolving source directory: %w", err)
@@ -210,6 +214,11 @@ func Build(src, dst string, cfg Config) error {
 			title = TitleFromFilename(filepath.Base(page.RelPath))
 		}
 
+		openGraph, err := buildOpenGraph(openGraphBase, cfg.OpenGraph, page.Frontmatter.OpenGraph, currentPath)
+		if err != nil {
+			return fmt.Errorf("building Open Graph metadata for %s: %w", page.RelPath, err)
+		}
+
 		data := TemplateData{
 			UIEnabled:      cfg.UIEnabled(),
 			UIAssetBase:    cfg.UIAssetBase(),
@@ -219,6 +228,7 @@ func Build(src, dst string, cfg Config) error {
 			Versions:       cfg.Versions,
 			Title:          title,
 			Description:    page.Frontmatter.Description,
+			OpenGraph:      openGraph,
 			Date:           page.Frontmatter.Date,
 			Nav:            template.HTML(navHTML),
 			Footer:         footer,

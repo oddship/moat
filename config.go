@@ -27,6 +27,7 @@ type Config struct {
 	Search              SearchConfig    `toml:"search"`
 	Agents              AgentsConfig    `toml:"agents"`
 	Feed                FeedConfig      `toml:"feed"`
+	OpenGraph           OpenGraphConfig `toml:"open_graph"`
 	Extra               map[string]any  `toml:"extra"`
 }
 

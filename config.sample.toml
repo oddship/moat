@@ -76,6 +76,12 @@ dark  = "github-dark"     # Used when [data-theme="dark"]
 # link = "https://docs.example.com"
 # title = "My Site Feed"
 
+# Social previews. Use the full published site URL, including a subdirectory.
+# [open_graph]
+# site_url = "https://docs.example.com/my-project"
+# image = "_static/share.jpg"
+# image_alt = "Project dashboard"
+
 # Extra variables — available in templates as {{ .Site.key }}
 # [extra]
 # tagline = "My project tagline"

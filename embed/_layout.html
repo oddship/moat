@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ block "title" . }}{{ .Title }} — {{ .SiteName }}{{ end }}</title>
   {{ if .Description }}<meta name="description" content="{{ .Description }}">{{ end }}
+  {{ with .OpenGraph }}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ $.Title }}">
+  <meta property="og:site_name" content="{{ $.SiteName }}">
+  {{ if $.Description }}<meta property="og:description" content="{{ $.Description }}">{{ end }}
+  <meta property="og:url" content="{{ .URL }}">
+  <meta property="og:image" content="{{ .Image }}">
+  {{ if .ImageAlt }}<meta property="og:image:alt" content="{{ .ImageAlt }}">{{ end }}
+  <meta name="twitter:card" content="summary_large_image">
+  {{ end }}
   {{ if .MarkdownURL }}<link rel="alternate" type="text/markdown" href="{{ .MarkdownURL }}">{{ end }}
   {{ if .LLMsURL }}<link rel="describedby" href="{{ .LLMsURL }}">{{ end }}
   {{ if .Favicon }}<link rel="icon" href="{{ siteURL .BasePath .Favicon }}">{{ end }}
