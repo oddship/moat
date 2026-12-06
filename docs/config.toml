@@ -27,6 +27,11 @@ title = "GitHub"
 url = "https://github.com/oddship/moat"
 icon = "github"
 
+[open_graph]
+site_url = "https://oddship.github.io/moat"
+image = "_static/share.jpg"
+image_alt = "Moat logo and the tagline Docs are your project’s moat"
+
 [feed]
 enabled = true
 link = "https://oddship.github.io/moat"
